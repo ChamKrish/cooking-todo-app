@@ -90,13 +90,7 @@
           <p class="text-xs text-gray-400">Intelligent Cooking Todo & Meal Assistant</p>
         </div>
       </div>
-      <!-- Mode Badge -->
-      <div class="flex items-center gap-2">
-        <span id="mode-badge" class="px-3 py-1 rounded-full text-xs font-semibold border bg-yellow-500/10 text-yellow-400 border-yellow-500/30 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
-          Standalone Mock Mode
-        </span>
-      </div>
+
     </div>
   </header>
 
@@ -136,12 +130,12 @@
 
           <!-- Budget Limit -->
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Daily Budget Limit ($)</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Daily Budget Limit (₹)</label>
             <div class="relative">
-              <span class="absolute left-4 top-3 text-gray-500 text-sm">$</span>
-              <input type="number" id="budgetLimit" value="40" min="10" max="200" class="w-full bg-gray-900 border border-gray-800 rounded-xl pl-8 pr-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors">
+              <span class="absolute left-4 top-3 text-gray-500 text-sm">₹</span>
+              <input type="number" id="budgetLimit" value="1000" min="100" max="10000" class="w-full bg-gray-900 border border-gray-800 rounded-xl pl-8 pr-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors">
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Recommended baseline: $15 - $60 for a healthy meal set.</p>
+            <p class="text-[11px] text-gray-500 mt-1">Recommended baseline: ₹300 - ₹1200 for a healthy meal set.</p>
           </div>
 
           <!-- Generate Button -->
@@ -154,22 +148,7 @@
         </form>
       </div>
 
-      <!-- Quick Info / Hackathon Rules card -->
-      <div class="glass-panel rounded-3xl p-5 border border-gray-800 text-xs text-gray-400 flex flex-col gap-3">
-        <div class="flex items-center gap-2 text-brand-400 font-semibold uppercase tracking-wider text-[10px]">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Submission Guidelines
-        </div>
-        <p>This micro-app is optimized for code readability, accessibility compliance, and structural data parsing.</p>
-        <div class="grid grid-cols-2 gap-2 text-[10px] bg-[#0c101d] p-2.5 rounded-xl border border-gray-800/50">
-          <div><strong class="text-white">Vertical:</strong> Daily Assistant</div>
-          <div><strong class="text-white">Model:</strong> Gemini 1.5 Flash</div>
-          <div><strong class="text-white">Mock AI:</strong> Supported offline</div>
-          <div><strong class="text-white">Format:</strong> Structured JSON</div>
-        </div>
-      </div>
+
     </section>
 
     <!-- Right Side: Meal Dashboard / Output -->
@@ -281,7 +260,7 @@
             <!-- Total cost overlay -->
             <div class="mt-4 pt-3 border-t border-gray-850 flex items-center justify-between text-xs">
               <span class="text-gray-400 font-medium">Estimated Total Cost:</span>
-              <span id="estimated-total" class="text-white font-bold text-sm">$0.00</span>
+              <span id="estimated-total" class="text-white font-bold text-sm">₹0.00</span>
             </div>
           </div>
         </div>
@@ -354,10 +333,9 @@
   <!-- Footer -->
   <footer class="w-full border-t border-gray-800 bg-[#070a13] py-6 text-center text-xs text-gray-500 mt-12">
     <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p>&copy; 2026 PlatePlanner AI. Built for PromptWars Hackathon with Gemini 1.5 Flash.</p>
+      <p>&copy; 2026 PlatePlanner AI. Your Personal Cooking Assistant.</p>
       <div class="flex items-center gap-4">
         <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Accessible UI</span>
-        <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Secure API Layout</span>
       </div>
     </div>
   </footer>

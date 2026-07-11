@@ -17,7 +17,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Mock Data Generator
 function generateMockMealPlan(routine, diet, budgetLimit) {
-  const budget = parseFloat(budgetLimit) || 30;
+  const budget = parseFloat(budgetLimit) || 1000;
   
   // Custom response based on input parameters for high alignment
   const dietLabel = diet ? diet.toUpperCase() : "STANDARD";
@@ -26,7 +26,7 @@ function generateMockMealPlan(routine, diet, budgetLimit) {
   let breakfastName = "Fluffy Scrambled Eggs with Avocado";
   let lunchName = "Quinoa & Roasted Veggie Bowl";
   let dinnerName = "Pan-Seared Salmon with Garlic Spinach";
-  let estimatedCost = Math.round(budget * 0.75 * 100) / 100;
+  let estimatedCost = Math.round(budget * 0.75);
 
   if (diet.toLowerCase().includes('vegan') || diet.toLowerCase().includes('vegetarian')) {
     breakfastName = "Tofu Scramble with Spinach & Cherry Tomatoes";
@@ -61,14 +61,14 @@ function generateMockMealPlan(routine, diet, budgetLimit) {
       }
     },
     groceryList: [
-      { item: "Avocado", category: "Produce", estimatedPrice: 2.50 },
-      { item: "Fresh Spinach", category: "Produce", estimatedPrice: 1.99 },
-      { item: "Lemon", category: "Produce", estimatedPrice: 0.89 },
-      { item: "Mixed Greens", category: "Produce", estimatedPrice: 2.99 },
-      { item: "Main Protein (Eggs/Tofu/Salmon/Lentils)", category: "Protein", estimatedPrice: 7.99 },
-      { item: "Quinoa or Wraps", category: "Pantry", estimatedPrice: 3.49 },
-      { item: "Hummus", category: "Deli", estimatedPrice: 2.99 },
-      { item: "Olive Oil & Spices", category: "Pantry", estimatedPrice: 1.50 }
+      { item: "Avocado", category: "Produce", estimatedPrice: 120 },
+      { item: "Fresh Spinach", category: "Produce", estimatedPrice: 40 },
+      { item: "Lemon", category: "Produce", estimatedPrice: 15 },
+      { item: "Mixed Greens", category: "Produce", estimatedPrice: 80 },
+      { item: "Main Protein (Eggs/Tofu/Salmon/Lentils)", category: "Protein", estimatedPrice: 350 },
+      { item: "Quinoa or Wraps", category: "Pantry", estimatedPrice: 150 },
+      { item: "Hummus", category: "Deli", estimatedPrice: 120 },
+      { item: "Olive Oil & Spices", category: "Pantry", estimatedPrice: 50 }
     ],
     substitutions: {
       "Salmon": "Tofu, Tempeh, or Chickpeas",
@@ -81,9 +81,9 @@ function generateMockMealPlan(routine, diet, budgetLimit) {
       budgetLimit: budget,
       isFeasible: estimatedCost <= budget,
       savingTips: [
-        "Buy grains like quinoa in bulk to reduce unit cost.",
-        "Opt for seasonal greens to lower produce expenses.",
-        "Store unused spinach in a sealed container with a paper towel to prolong freshness."
+        "Purchase grains like quinoa or oats in local bulk markets to lower unit cost.",
+        "Substitute local market greens instead of premium packaged spinach to save up to 40%.",
+        "Meal prep the grains on Sunday to save cooking gas and daily preparation time."
       ]
     }
   };
@@ -94,7 +94,7 @@ app.post('/api/generate', async (req, res) => {
   const { routine, diet, budgetLimit } = req.body;
 
   if (USE_MOCK_AI) {
-    console.log(`[MOCK MODE] Generating meal plan for routine: "${routine}", diet: "${diet}", budget: $${budgetLimit}`);
+    console.log(`[MOCK MODE] Generating meal plan for routine: "${routine}", diet: "${diet}", budget: ₹${budgetLimit}`);
     // Simulate minor delay
     await new Promise(resolve => setTimeout(resolve, 800));
     return res.json(generateMockMealPlan(routine, diet, budgetLimit));
@@ -118,7 +118,7 @@ app.post('/api/generate', async (req, res) => {
       Generate a daily meal plan, grocery list, substitutions, and budget feasibility breakdown based on:
       - Daily Routine/Schedule: "${routine}"
       - Diet Preference: "${diet}"
-      - Total Daily Budget Limit: $${budgetLimit}
+      - Total Daily Budget Limit: ₹${budgetLimit} (in INR / Indian Rupees)
 
       The output MUST be a valid JSON object matching the following structure:
       {

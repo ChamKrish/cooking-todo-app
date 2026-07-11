@@ -10,7 +10,7 @@ const generateBtn = document.getElementById('generate-btn');
 const emptyPanel = document.getElementById('empty-panel');
 const loadingPanel = document.getElementById('loading-panel');
 const resultPanel = document.getElementById('result-panel');
-const modeBadge = document.getElementById('mode-badge');
+
 
 // Input fields
 const routineInput = document.getElementById('routine');
@@ -23,26 +23,20 @@ async function checkServerConnection() {
     const res = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ routine: 'test', diet: 'test', budgetLimit: '10' })
+      body: JSON.stringify({ routine: 'test', diet: 'test', budgetLimit: '100' })
     });
-    // If we get any response, we assume the backend is available
     if (res.ok || res.status === 500) {
-      modeBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Connected Secure Backend`;
-      modeBadge.className = "px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/10 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5 animate-pulse";
       return true;
     }
   } catch (err) {
-    // Connection refused or file protocol
     console.log("Backend not running. Running in Standalone Browser Mock mode.");
   }
-  modeBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span> Standalone Browser Mock Mode`;
-  modeBadge.className = "px-3 py-1 rounded-full text-xs font-semibold border bg-yellow-500/10 text-yellow-400 border-yellow-500/30 flex items-center gap-1.5";
   return false;
 }
 
 // Local Mock Generator (for offline file-based testing)
 function generateLocalMockData(routine, diet, budgetLimit) {
-  const budget = parseFloat(budgetLimit) || 40;
+  const budget = parseFloat(budgetLimit) || 1000;
   
   // High problem-statement alignment: adjust mock values based on inputs
   const isVegan = diet.toLowerCase().includes('vegan');
@@ -98,17 +92,17 @@ function generateLocalMockData(routine, diet, budgetLimit) {
   }
 
   // Calculate pricing based on budget
-  const estimatedCost = Math.round((budget * 0.72) * 100) / 100;
+  const estimatedCost = Math.round(budget * 0.72);
 
   // Groceries list
   const groceries = [
-    { item: "Avocado", category: "Produce", estimatedPrice: 2.20 },
-    { item: "Spinach", category: "Produce", estimatedPrice: 1.90 },
-    { item: "Garlic & Spices", category: "Pantry", estimatedPrice: 1.50 },
-    { item: "Lemon", category: "Produce", estimatedPrice: 0.80 },
-    { item: isVegan || isVegetarian ? "Tofu/Lentils" : "Salmon", category: "Protein", estimatedPrice: isVegan || isVegetarian ? 3.50 : 9.50 },
-    { item: isBusy ? "Rolled Oats & Chia" : "Quinoa", category: "Pantry", estimatedPrice: 3.20 },
-    { item: "Olive Oil", category: "Pantry", estimatedPrice: 2.00 }
+    { item: "Avocado", category: "Produce", estimatedPrice: 120 },
+    { item: "Spinach", category: "Produce", estimatedPrice: 40 },
+    { item: "Garlic & Spices", category: "Pantry", estimatedPrice: 30 },
+    { item: "Lemon", category: "Produce", estimatedPrice: 15 },
+    { item: isVegan || isVegetarian ? "Tofu/Lentils" : "Salmon", category: "Protein", estimatedPrice: isVegan || isVegetarian ? 180 : 450 },
+    { item: isBusy ? "Rolled Oats & Chia" : "Quinoa", category: "Pantry", estimatedPrice: 120 },
+    { item: "Olive Oil", category: "Pantry", estimatedPrice: 100 }
   ];
 
   return {
@@ -130,8 +124,8 @@ function generateLocalMockData(routine, diet, budgetLimit) {
       budgetLimit: budget,
       isFeasible: estimatedCost <= budget,
       savingTips: [
-        "Purchase grains like quinoa or oats in the bulk section to lower unit cost.",
-        "Substitute frozen spinach for fresh spinach to save up to 40% on greens.",
+        "Purchase grains like quinoa or oats in local bulk markets to lower unit cost.",
+        "Substitute local market greens instead of premium packaged spinach to save up to 40%.",
         "Meal prep the grains on Sunday to save cooking gas and daily preparation time."
       ]
     }
@@ -175,7 +169,7 @@ function renderPlan(data) {
 
   // 3. Render Budget Panel
   const budget = data.budgetFeasibility;
-  document.getElementById('estimated-total').innerText = `$${budget.estimatedTotal.toFixed(2)}`;
+  document.getElementById('estimated-total').innerText = `₹${budget.estimatedTotal.toFixed(2)}`;
   
   // Progress Circle / Gauge
   const percent = Math.min(Math.round((budget.estimatedTotal / budget.budgetLimit) * 100), 100);
@@ -187,11 +181,11 @@ function renderPlan(data) {
   if (budget.isFeasible) {
     badge.innerText = "FEASIBLE & ON BUDGET";
     badge.className = "px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
-    msg.innerText = `Total menu cost is within your daily budget. You have $${(budget.budgetLimit - budget.estimatedTotal).toFixed(2)} remaining.`;
+    msg.innerText = `Total menu cost is within your daily budget. You have ₹${(budget.budgetLimit - budget.estimatedTotal).toFixed(2)} remaining.`;
   } else {
     badge.innerText = "OVER BUDGET WARNING";
     badge.className = "px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/20 text-red-400 border border-red-500/30";
-    msg.innerText = `Total menu cost ($${budget.estimatedTotal.toFixed(2)}) exceeds your daily limit by $${(budget.estimatedTotal - budget.budgetLimit).toFixed(2)}.`;
+    msg.innerText = `Total menu cost (₹${budget.estimatedTotal.toFixed(2)}) exceeds your daily limit by ₹${(budget.estimatedTotal - budget.budgetLimit).toFixed(2)}.`;
   }
 
   // Savings Tips
@@ -267,7 +261,7 @@ function renderGroceryList(list) {
           <input type="checkbox" ${isChecked} onchange="toggleGrocery(${g.originalIndex})" class="w-4.5 h-4.5 accent-brand-500 rounded border-gray-800 bg-gray-900 focus:ring-0 focus:ring-offset-0">
           <span class="${textStyle}">${g.item}</span>
         </div>
-        <span class="text-gray-500">$${g.estimatedPrice.toFixed(2)}</span>
+        <span class="text-gray-500">₹${g.estimatedPrice.toFixed(2)}</span>
       `;
       itemContainer.appendChild(label);
     });
