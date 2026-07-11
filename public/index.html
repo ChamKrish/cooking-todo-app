@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlatePlanner AI - Smart Cooking Todo List & Meal Assistant</title>
+  <link rel="icon" href="https://h2svision.github.io/publicAssets/vision/favicon.png" type="image/x-icon">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #f3f4f6;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.3);
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.6);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.5; }
+      50% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(0.95); opacity: 0.5; }
+    }
+    .pulse-glow {
+      animation: pulse-ring 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+
+  <!-- Background decorative glows -->
+  <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-700/10 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-teal-800/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="w-full border-b border-gray-800 bg-[#0d1222]/80 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-teal-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold font-display tracking-tight text-white flex items-center gap-2">
+            PlatePlanner <span class="text-xs bg-brand-500/20 text-brand-400 font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">AI</span>
+          </h1>
+          <p class="text-xs text-gray-400">Intelligent Cooking Todo & Meal Assistant</p>
+        </div>
+      </div>
+      <!-- Mode Badge -->
+      <div class="flex items-center gap-2">
+        <span id="mode-badge" class="px-3 py-1 rounded-full text-xs font-semibold border bg-yellow-500/10 text-yellow-400 border-yellow-500/30 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
+          Standalone Mock Mode
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto w-full px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 relative">
+
+    <!-- Left Side: Interactive Input Panel -->
+    <section class="lg:col-span-4 flex flex-col gap-6">
+      <div class="glass-panel rounded-3xl p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-brand-500 to-teal-400"></div>
+        <h2 class="text-xl font-semibold font-display text-white mb-4">Your Daily Profile</h2>
+        <p class="text-sm text-gray-400 mb-6">Describe your routine and preferences so the AI can craft a custom cooking todo list.</p>
+
+        <form id="planner-form" class="flex flex-col gap-5">
+          <!-- Daily Routine -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Daily Routine / Schedule</label>
+            <select id="routine" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors">
+              <option value="Busy coding workday - only 15 mins to cook breakfast, 20 mins for lunch, and 30 mins dinner.">Super Busy (Developer Mode)</option>
+              <option value="Active training day - high calorie needs, post-workout prep, moderate time availability.">Athletic / Active Routine</option>
+              <option value="Relaxed weekend routine - plenty of time for slow cooking and gourmet recipes.">Relaxed / Weekend Cooking</option>
+              <option value="On-the-go travel schedule - fast portable meals with minimal cleanup.">On the Go / Portable</option>
+            </select>
+          </div>
+
+          <!-- Diet Preferences -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Dietary Restriction / Preference</label>
+            <select id="diet" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors">
+              <option value="Standard high protein, healthy balance.">Standard Healthy</option>
+              <option value="Strict vegetarian - no meat/fish, dairy allowed.">Vegetarian</option>
+              <option value="Strict vegan - entirely plant-based.">Vegan</option>
+              <option value="Keto-friendly - high fats, ultra low carbs.">Ketogenic</option>
+              <option value="Gluten-free meals.">Gluten-Free</option>
+            </select>
+          </div>
+
+          <!-- Budget Limit -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Daily Budget Limit ($)</label>
+            <div class="relative">
+              <span class="absolute left-4 top-3 text-gray-500 text-sm">$</span>
+              <input type="number" id="budgetLimit" value="40" min="10" max="200" class="w-full bg-gray-900 border border-gray-800 rounded-xl pl-8 pr-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors">
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">Recommended baseline: $15 - $60 for a healthy meal set.</p>
+          </div>
+
+          <!-- Generate Button -->
+          <button type="submit" id="generate-btn" class="w-full bg-gradient-to-r from-brand-600 to-teal-500 hover:from-brand-500 hover:to-teal-400 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-brand-500/10 hover:shadow-brand-500/20 active:scale-95 flex items-center justify-center gap-2 mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 animate-pulse" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+            </svg>
+            Generate Cooking Plan
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Info / Hackathon Rules card -->
+      <div class="glass-panel rounded-3xl p-5 border border-gray-800 text-xs text-gray-400 flex flex-col gap-3">
+        <div class="flex items-center gap-2 text-brand-400 font-semibold uppercase tracking-wider text-[10px]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Submission Guidelines
+        </div>
+        <p>This micro-app is optimized for code readability, accessibility compliance, and structural data parsing.</p>
+        <div class="grid grid-cols-2 gap-2 text-[10px] bg-[#0c101d] p-2.5 rounded-xl border border-gray-800/50">
+          <div><strong class="text-white">Vertical:</strong> Daily Assistant</div>
+          <div><strong class="text-white">Model:</strong> Gemini 1.5 Flash</div>
+          <div><strong class="text-white">Mock AI:</strong> Supported offline</div>
+          <div><strong class="text-white">Format:</strong> Structured JSON</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Side: Meal Dashboard / Output -->
+    <section class="lg:col-span-8 flex flex-col gap-8">
+      
+      <!-- Loading Overlay -->
+      <div id="loading-panel" class="hidden glass-panel rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[400px] border border-gray-800 animate-pulse">
+        <div class="w-16 h-16 rounded-full border-4 border-brand-500/20 border-t-brand-500 animate-spin mb-6"></div>
+        <h3 class="text-lg font-semibold text-white mb-2">Analyzing Your Day...</h3>
+        <p class="text-sm text-gray-400 max-w-sm">Generating a customized grocery checklist, cooking steps, and checking budget margins.</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-panel" class="glass-panel rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[400px] border border-gray-800">
+        <div class="w-20 h-20 rounded-full bg-brand-500/5 flex items-center justify-center text-brand-400 mb-6 border border-brand-500/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold font-display text-white mb-2">No Plan Generated Yet</h3>
+        <p class="text-sm text-gray-400 max-w-md">Click "Generate Cooking Plan" on the left to activate the AI planner and view your cooking schedules, ingredients, and substitutions.</p>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="result-panel" class="hidden flex flex-col gap-8">
+        
+        <!-- Meal Cards Grid -->
+        <div>
+          <h3 class="text-lg font-semibold font-display text-white mb-4 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+            Daily Meal Schedule
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Breakfast -->
+            <div class="glass-panel rounded-2xl p-5 hover:border-brand-500/30 transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-brand-500/10 text-brand-400 px-2 py-0.5 rounded-md border border-brand-500/20">Breakfast</span>
+                  <span id="breakfast-time" class="text-xs text-gray-400 font-medium">10 mins prep</span>
+                </div>
+                <h4 id="breakfast-title" class="text-md font-semibold text-white mb-2 font-display">Eggs and Avocado</h4>
+                <div class="text-xs text-gray-400 space-y-1 mb-4" id="breakfast-ingredients">
+                  <!-- JS Injection -->
+                </div>
+              </div>
+              <button onclick="viewSteps('breakfast')" class="w-full bg-[#1c2438] hover:bg-brand-600 hover:text-white text-xs font-semibold py-2 rounded-xl text-brand-400 transition-colors">
+                View Prep Steps
+              </button>
+            </div>
+
+            <!-- Lunch -->
+            <div class="glass-panel rounded-2xl p-5 hover:border-brand-500/30 transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-brand-500/10 text-brand-400 px-2 py-0.5 rounded-md border border-brand-500/20">Lunch</span>
+                  <span id="lunch-time" class="text-xs text-gray-400 font-medium">15 mins prep</span>
+                </div>
+                <h4 id="lunch-title" class="text-md font-semibold text-white mb-2 font-display">Quinoa Salad</h4>
+                <div class="text-xs text-gray-400 space-y-1 mb-4" id="lunch-ingredients">
+                  <!-- JS Injection -->
+                </div>
+              </div>
+              <button onclick="viewSteps('lunch')" class="w-full bg-[#1c2438] hover:bg-brand-600 hover:text-white text-xs font-semibold py-2 rounded-xl text-brand-400 transition-colors">
+                View Prep Steps
+              </button>
+            </div>
+
+            <!-- Dinner -->
+            <div class="glass-panel rounded-2xl p-5 hover:border-brand-500/30 transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-brand-500/10 text-brand-400 px-2 py-0.5 rounded-md border border-brand-500/20">Dinner</span>
+                  <span id="dinner-time" class="text-xs text-gray-400 font-medium">25 mins prep</span>
+                </div>
+                <h4 id="dinner-title" class="text-md font-semibold text-white mb-2 font-display">Salmon Spinach</h4>
+                <div class="text-xs text-gray-400 space-y-1 mb-4" id="dinner-ingredients">
+                  <!-- JS Injection -->
+                </div>
+              </div>
+              <button onclick="viewSteps('dinner')" class="w-full bg-[#1c2438] hover:bg-brand-600 hover:text-white text-xs font-semibold py-2 rounded-xl text-brand-400 transition-colors">
+                View Prep Steps
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Cooking steps & Grocery Checklist -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+          
+          <!-- Cooking Todo Checklist -->
+          <div class="md:col-span-7 glass-panel rounded-3xl p-6 flex flex-col h-[400px]">
+            <h3 id="todo-section-title" class="text-md font-semibold font-display text-white mb-3 flex items-center justify-between">
+              <span>Cooking Todo Checklist</span>
+              <span class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full" id="todo-badge">Select a meal</span>
+            </h3>
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 mt-2" id="todo-list-container">
+              <div class="text-center text-xs text-gray-500 py-12">
+                Click "View Prep Steps" above to populate the cooking tasks checklist.
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Grocery Checklist -->
+          <div class="md:col-span-5 glass-panel rounded-3xl p-6 flex flex-col h-[400px]">
+            <h3 class="text-md font-semibold font-display text-white mb-3">Grocery Checklist</h3>
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 mt-2" id="grocery-list-container">
+              <!-- JS Injection -->
+            </div>
+            <!-- Total cost overlay -->
+            <div class="mt-4 pt-3 border-t border-gray-850 flex items-center justify-between text-xs">
+              <span class="text-gray-400 font-medium">Estimated Total Cost:</span>
+              <span id="estimated-total" class="text-white font-bold text-sm">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Row: Substitutions & Budget Feasibility Analysis -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          <!-- Substitution Helper -->
+          <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-md font-semibold font-display text-white mb-2 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                Ingredient Substitution Assistant
+              </h3>
+              <p class="text-xs text-gray-400 mb-4">Need an alternative ingredient? Click any ingredient on the meal cards or choose below to check alternatives.</p>
+              
+              <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-4 min-h-[100px] flex items-center justify-center text-xs text-gray-400 text-center" id="substitution-display">
+                Select an ingredient from the list above or click the substitution options to see recommended dietary alternatives.
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4" id="substitution-options">
+              <!-- JS Injection -->
+            </div>
+          </div>
+
+          <!-- Budget Feasibility Analyzer -->
+          <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-md font-semibold font-display text-white mb-2 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Budget Feasibility Analyzer
+              </h3>
+              <p class="text-xs text-gray-400 mb-4">Analyzing your daily menu costs against your selected budget target.</p>
+              
+              <!-- Feasibility Indicator -->
+              <div class="flex items-center gap-4 mb-4">
+                <div class="relative w-16 h-16 flex items-center justify-center rounded-full bg-[#1c2438] border border-gray-800">
+                  <span id="budget-percentage" class="text-sm font-bold text-white">0%</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="feasibility-badge" class="px-2 py-0.5 rounded text-[10px] font-semibold"></span>
+                  </div>
+                  <p id="feasibility-msg" class="text-xs text-gray-400 mt-1"></p>
+                </div>
+              </div>
+
+              <!-- Savings tips -->
+              <div class="bg-brand-950/20 border border-brand-900/30 rounded-2xl p-4 text-xs">
+                <span class="text-brand-400 font-semibold block mb-1">AI Budget Optimizations:</span>
+                <ul id="savings-tips" class="list-disc pl-4 space-y-1 text-gray-400">
+                  <!-- JS Injection -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-gray-800 bg-[#070a13] py-6 text-center text-xs text-gray-500 mt-12">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p>&copy; 2026 PlatePlanner AI. Built for PromptWars Hackathon with Gemini 1.5 Flash.</p>
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Accessible UI</span>
+        <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Secure API Layout</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Code Script -->
+  <script src="./app.js"></script>
+</body>
+</html>
